@@ -38,12 +38,13 @@ service cloud.firestore {
         && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 400000000;
       allow delete: if false;
     }
-    // 프로필: 닉네임(2~12자) + 사진(작은 JPEG/PNG/WebP, 약 110KB 이하) + 칭호 · 꾸미기 · 업적용 누적 기록. 본인만 쓰기, 누구나 읽기
+    // 프로필: 닉네임(2~12자) + 사진(작은 JPEG/PNG/WebP, 약 110KB 이하) + 칭호 · 꾸미기 · 업적용 누적 기록 · 퀘스트 진행. 본인만 쓰기, 누구나 읽기
     match /profiles/{uid} {
       allow read: if true;
       allow create, update: if signedIn() && request.auth.uid == uid
         && exists(/databases/$(database)/documents/accounts/$(uid))
-        && request.resource.data.keys().hasOnly(['nick', 'photo', 'at', 'title', 'eq', 'st', 'fr', 'rw'])
+        && request.resource.data.keys().hasOnly(['nick', 'photo', 'at', 'title', 'eq', 'st', 'fr', 'rw', 'q'])
+        && request.resource.data.get('q', {}) is map && request.resource.data.get('q', {}).size() <= 8
         && request.resource.data.get('rw', []) is list && request.resource.data.get('rw', []).size() <= 40
         && request.resource.data.get('fr', []) is list && request.resource.data.get('fr', []).size() <= 100
         && request.resource.data.get('title', '') is string && request.resource.data.get('title', '').size() <= 16
