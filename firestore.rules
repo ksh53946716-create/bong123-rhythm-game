@@ -80,6 +80,16 @@ service cloud.firestore {
               && request.resource.data.toScore >= 0 && request.resource.data.toScore <= 1500000));
       allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
+    // 설정 (배속 · 판정 · 볼륨 · 키 · 화면별 타이밍 보정): 본인만 읽고 쓰기
+    match /prefs/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['s', 'at'])
+        && request.resource.data.s is map && request.resource.data.s.size() <= 16
+        && request.resource.data.s.get('os', {}) is map && request.resource.data.s.get('os', {}).size() <= 12
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
     // 접속 표시: 본인 것만, 서버 시각만 기록
     match /presence/{uid} {
       allow read: if signedIn();
