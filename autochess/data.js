@@ -122,3 +122,46 @@ function traitStatus(defs) {
     return { name, count: count[name], level, bp };
   }).sort((a, b) => (b.level - a.level) || (b.count - a.count));
 }
+
+// ───────── 3D 외형 (친구 모습에 맞게 바꾸면 돼요) ─────────
+// hair: short · buzz · spiky · bob · long · pony · twin · curly · beanie · capHat · hood
+// acc: glasses · sunglasses · headband · headphones · mask   prop: shield · sword · bat · dagger · bow · book · megaphone · wand · drumstick
+const LOOKS = {
+  u01: { skin: '#f3c9a5', hair: 'buzz', hairColor: '#2a2420', acc: ['headband'], accColor: '#ff5c5c', prop: 'shield' },
+  u02: { skin: '#ffdcc2', hair: 'long', hairColor: '#1e1a22', acc: ['glasses'], prop: 'bow' },
+  u03: { skin: '#f0c19a', hair: 'short', hairColor: '#5a3a24', blush: true, prop: 'drumstick' },
+  u04: { skin: '#ffe0c8', hair: 'bob', hairColor: '#3b2d55', acc: ['mask'], accColor: '#2f2840', prop: 'dagger' },
+  u05: { skin: '#e9b48c', hair: 'curly', hairColor: '#6b4428', blush: true, prop: 'megaphone' },
+  u06: { skin: '#ffdcc2', hair: 'beanie', hairColor: '#24324f', hatColor: '#2e4a8a', prop: 'bow' },
+  u07: { skin: '#eab792', hair: 'spiky', hairColor: '#1d1d24', acc: ['headband'], accColor: '#ffffff', prop: 'bat' },
+  u08: { skin: '#ffe2cc', hair: 'pony', hairColor: '#7a4b2a', acc: ['glasses'], blush: true, prop: 'book' },
+  u09: { skin: '#f0c19a', hair: 'capHat', hairColor: '#2a2420', hatColor: '#e2483d', blush: true, prop: 'shield' },
+  u10: { skin: '#ffe0cc', hair: 'twin', hairColor: '#ff86b4', acc: ['headphones'], accColor: '#2f2840', prop: 'bow' },
+  u11: { skin: '#f3d2b8', hair: 'hood', hairColor: '#d8dde6', hatColor: '#2f2b3d', acc: ['mask'], accColor: '#1c1a26', prop: 'dagger' },
+  u12: { skin: '#ffdcc2', hair: 'long', hairColor: '#e8b85a', blush: true, prop: 'wand' },
+  u13: { skin: '#e2a982', hair: 'short', hairColor: '#1d1d24', acc: ['headband'], accColor: '#4aa3ff', prop: 'shield' },
+  u14: { skin: '#ffe0c8', hair: 'pony', hairColor: '#20202a', acc: ['headphones'], accColor: '#5ad1ff', prop: 'sword' },
+  u15: { skin: '#e9b48c', hair: 'buzz', hairColor: '#3a2a20', blush: true, prop: 'shield' },
+  u16: { skin: '#ffe2cc', hair: 'bob', hairColor: '#1e1a22', acc: ['glasses'], prop: 'bow' },
+  u17: { skin: '#f0c19a', hair: 'spiky', hairColor: '#f2cf5b', acc: ['sunglasses'], prop: 'sword' },
+  u18: { skin: '#e2a982', hair: 'spiky', hairColor: '#2a2420', acc: ['headband'], accColor: '#ff8a4c', prop: 'sword' },
+  u19: { skin: '#ffe0cc', hair: 'twin', hairColor: '#8a6cff', acc: ['glasses'], prop: 'bow' },
+  u20: { skin: '#eab792', hair: 'hood', hairColor: '#1d1d24', hatColor: '#3b2a1e', acc: ['mask'], accColor: '#b0332b', prop: 'dagger' },
+};
+for (const u of UNITS) u.look = LOOKS[u.id];
+
+// 시너지 아이콘 (24×24 SVG)
+const TRAIT_ICON = {
+  '운동부': '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-3.5 3-3.5 13 0 16M12 4c3.5 3 3.5 13 0 16"/>',
+  '게이머': '<path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.4 1.8L15.5 15h-7l-1.1 1.8A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5z"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.2" cy="13.6" r="1"/>',
+  '먹보': '<path d="M3 12h18a9 7 0 0 1-18 0z"/><path d="M6.5 12c.5-3 3-4.5 5.5-4.5s5 1.5 5.5 4.5"/><path d="M14 2.5 12.5 9M18.5 3.5 15 9.5"/>',
+  '모범생': '<path d="M4 20l1.2-4.8L15.5 4.9l3.6 3.6L8.8 18.8z"/><path d="M13.5 6.9l3.6 3.6"/>',
+  '인싸': '<path d="M4 5h16v10.5H11l-4.5 4v-4H4z"/><circle cx="8.5" cy="10.3" r=".9"/><circle cx="12" cy="10.3" r=".9"/><circle cx="15.5" cy="10.3" r=".9"/>',
+  '야행성': '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z"/><path d="M19 4.5v3M17.5 6h3"/>',
+  '탱커': '<path d="M12 3l8 3v6c0 5-3.8 8-8 9-4.2-1-8-4-8-9V6z"/><path d="M12 7v10M8 11h8"/>',
+  '저격수': '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  '전사': '<path d="M14.5 3.5H20v5.5L9.5 19.5l-5-5z"/><path d="M6 13l5 5M3 21l3.5-3.5"/>',
+  '서포터': '<path d="M12 20s-8-5-8-11a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M12 9.5v5M9.5 12h5"/>',
+  '암살자': '<path d="M12 2l3 9-3 3-3-3z"/><path d="M7.5 14.5h9M12 14.5V21"/>',
+};
+function traitIcon(name, cls = '') { return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${TRAIT_ICON[name]}</svg>`; }
