@@ -6,6 +6,47 @@ const unitAt = (p, loc) => !loc ? null : loc.t === 'b' ? p.board[loc.k] : p.benc
 function setAt(p, loc, u) { if (loc.t === 'b') { if (u) p.board[loc.k] = u; else delete p.board[loc.k]; } else p.bench[loc.i] = u || null; }
 const sameLoc = (a, b) => a && b && a.t === b.t && a.k === b.k && a.i === b.i;
 const canEdit = () => G && !G.over && G.phase === 'plan' && G.view === 0;
+const ICON_PVP = '<svg class="ico" viewBox="0 0 24 24"><path d="M14.5 3.5H20v5.5L9.5 19.5 4.5 14.5z"/><path d="M7 12l5 5M3.5 20.5l3-3"/></svg>';
+const ICON_MON = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 3.5l2.5 4.5M19 3.5L16.5 8"/><path d="M4.5 14a7.5 7.5 0 0 1 15 0v3a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z"/><path d="M9 13.5h.01M15 13.5h.01M10 17.5h4"/></svg>';
+let lastPhase = null;
+function setShopOpen(on) { document.body.classList.toggle('shopOpen', !!on && document.body.classList.contains('mob')); }
+
+// ───── 화면 방향 · 전체화면 ─────
+// 휴대폰·태블릿은 항상 가로. 방향 고정이 안 되면(아이폰 등) 화면 전체를 90° 돌려서 보여줌.
+const IS_PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches;
+const ORIENT = { rot: false };
+function logicalSize() { return ORIENT.rot ? [innerHeight, innerWidth] : [innerWidth, innerHeight]; }
+function logicalPt(e) { return ORIENT.rot ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY }; }
+function applyOrient() {
+  const b = document.body;
+  ORIENT.rot = IS_PHONE && innerHeight > innerWidth;
+  b.classList.toggle('rot', ORIENT.rot);
+  const [lw, lh] = logicalSize(), rs = document.documentElement.style;
+  rs.setProperty('--lw', lw + 'px'); rs.setProperty('--lh', lh + 'px');
+  const wasMob = b.classList.contains('mob'), mob = lh <= 560;
+  b.classList.toggle('mob', mob);
+  b.classList.toggle('narrow', !mob && lw <= 1100);
+  if (mob !== wasMob) setShopOpen(G && G.phase === 'plan' && G.view === 0);
+}
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+async function goFullscreen() {
+  const el = document.documentElement;
+  try {
+    if (!isFull()) {
+      if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  } catch (e) { /* 브라우저가 거절하면 그냥 진행 */ }
+  if (IS_PHONE && screen.orientation && screen.orientation.lock) { try { await screen.orientation.lock('landscape'); } catch (e) { /* 미지원 */ } }
+  applyOrient();
+}
+function exitFullscreen() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* 무시 */ } }
+addEventListener('resize', applyOrient);
+addEventListener('orientationchange', () => setTimeout(applyOrient, 60));
+document.addEventListener('fullscreenchange', applyOrient);
+// 휴대폰은 화면을 누를 때마다 전체화면이 풀려 있으면 다시 전체화면으로
+if (IS_PHONE) document.addEventListener('pointerdown', () => { if (!isFull()) goFullscreen(); }, { capture: true, passive: true });
+applyOrient();
 
 // 3D 화면(view3d.js)이 부르는 함수들
 function moveUnit(from, to) {
@@ -48,9 +89,11 @@ function renderHud() {
   $('#roundBox').classList.toggle('fight', G.phase === 'combat');
   const n = G.stage === 1 ? 3 : 6;
   $('#stageDots').innerHTML = Array.from({ length: n }, (_, i) => {
-    const r = i + 1, pve = G.stage === 1 || r === 6;
-    const st = r < G.round ? 'done' : r === G.round ? 'now' : '';
-    return `<i class="${st}${pve ? ' pve' : ''}" title="${G.stage}-${r}${pve ? ' 몬스터' : ''}"></i>`;
+    const r = i + 1, pve = G.stage === 1 || r === 6, key = `${G.stage}-${r}`, h = (G.hist || {})[key] || '';
+    const res = h.endsWith('W') ? 'W' : h.endsWith('L') ? 'L' : '';
+    const st = r === G.round ? 'now' : res;
+    const label = `${key} ${pve ? '몬스터' : '플레이어 대전'}${res === 'W' ? ' · 승리' : res === 'L' ? ' · 패배' : ''}`;
+    return `<span class="rd ${st}" title="${label}" aria-label="${label}">${pve ? ICON_MON : ICON_PVP}</span>`;
   }).join('');
   $('#gold').textContent = p.gold;
   $('#lv').textContent = p.level;
@@ -69,6 +112,12 @@ function renderHud() {
   const scouting = G.view !== 0;
   $('#scout').classList.toggle('hidden', !scouting);
   if (scouting) $('#scoutName').textContent = `${viewPlayer().name}의 보드를 보고 있어요`;
+  $('#mGold').textContent = p.gold;
+  $('#mLv').textContent = p.level;
+  $('#mXpRing').style.strokeDashoffset = (100.53 * (1 - (max ? 1 : p.xp / need))).toFixed(1);
+  $('#mXp').disabled = $('#xpBtn').disabled;
+  $('#mRoll').disabled = $('#rollBtn').disabled;
+  if (G.phase !== lastPhase) { lastPhase = G.phase; setShopOpen(plan && G.view === 0); }
   const s = p.streak;
   $('#streak').className = s >= 2 ? 'win' : s <= -2 ? 'lose' : 'hidden';
   $('#streak').textContent = s >= 2 ? `${s}연승` : s <= -2 ? `${-s}연패` : '';
@@ -95,7 +144,7 @@ function renderPlayers() {
   const opp = G.phase === 'combat' && G.myFight && G.myFight.b ? G.myFight.b.idx : -1;
   $('#players').innerHTML = list.map(p => `
     <button class="pl${p.human ? ' me' : ''}${p.alive ? '' : ' dead'}${G.view === p.idx ? ' view' : ''}${opp === p.idx ? ' opp' : ''}" data-p="${p.idx}" style="--pc:${p.color}">
-      <span class="pav">${esc(p.name[0])}</span>
+      <span class="pav">${portrait(p.avatar) ? `<img src="${portrait(p.avatar)}" alt="">` : esc(p.name[0])}</span>
       <span class="pname">${esc(p.name)}</span>
       <span class="php">${p.alive ? Math.max(0, p.hp) : p.place + '위'}</span>
       <span class="pbar"><i style="width:${Math.max(0, p.hp)}%"></i></span>
@@ -107,7 +156,7 @@ function renderTraits() {
   const p = G.phase === 'combat' ? me() : viewPlayer();
   const st = traitStatus(boardUnits(p).map(x => defOf(x.u)));
   $('#traits').innerHTML = st.length ? st.map(t => {
-    const tier = t.level === 0 ? 'off' : t.level === t.bp.length ? 'gold' : 'bronze';
+    const tier = t.level === 0 ? 'off' : t.level === t.bp.length ? 'gold' : t.level > 1 ? 'silver' : 'bronze';
     return `<button class="tr ${tier}" data-t="${t.name}" style="--tc:${TRAITS[t.name].color}">
       <span class="thex">${traitIcon(t.name)}</span>
       <span class="tname">${t.name}</span>
@@ -139,6 +188,7 @@ function showUnitInfo(def, star, loc) {
 }
 function showTraitInfo(name) {
   const T = TRAITS[name];
+  const cnt = G ? new Set(boardUnits(viewPlayer()).map(x => x.u.id).filter(id => UNIT_BY_ID[id] && UNIT_BY_ID[id].traits.includes(name))).size : 0;
   const units = UNITS.filter(u => u.traits.includes(name)).sort((a, b) => a.cost - b.cost);
   $('#info').innerHTML = `
     <div class="ihead" style="--cc:${T.color}">
@@ -147,7 +197,7 @@ function showTraitInfo(name) {
       <button class="ix" onclick="closeInfo()" aria-label="닫기">×</button>
     </div>
     <p class="idesc">${T.desc}</p>
-    <ul class="ilv">${T.bp.map((b, i) => `<li><b>${b}명</b>${T.lv[i]}</li>`).join('')}</ul>
+    <ul class="ilv">${T.bp.map((b, i) => `<li class="${cnt >= b ? 'on' : ''}"><b>${b}명</b>${T.lv[i]}</li>`).join('')}</ul>
     <div class="iunits">${units.map(u => `<button class="mini c${u.cost}" onclick="showUnitInfo(UNIT_BY_ID['${u.id}'],1)"><img src="${portrait(u.id)}" alt=""><span>${u.name}</span></button>`).join('')}</div>`;
   $('#info').classList.remove('hidden');
 }
@@ -176,16 +226,20 @@ $('#players').addEventListener('click', e => {
   const p = G.players[+b.dataset.p];
   if (G.phase !== 'plan') { toast('다른 보드 구경은 준비 시간에만 할 수 있어요.'); return; }
   if (!p.alive) return;
-  G.view = p.idx; closeInfo(); renderAll();
+  G.view = p.idx; closeInfo(); renderAll(); if (p.idx !== 0) setShopOpen(false);
 });
 $('#traits').addEventListener('click', e => { const b = e.target.closest('.tr'); if (b) showTraitInfo(b.dataset.t); });
 function doReroll() { if (canEdit() && reroll(me())) renderAll(); }
 function doXp() { if (canEdit() && buyXp(me())) renderAll(); }
 $('#rollBtn').onclick = doReroll;
 $('#xpBtn').onclick = doXp;
+$('#mRoll').onclick = doReroll;
+$('#mXp').onclick = doXp;
+$('#mShop').onclick = () => setShopOpen(!document.body.classList.contains('shopOpen'));
+$('#fsBtn').onclick = () => { if (isFull()) exitFullscreen(); else goFullscreen(); };
 $('#readyBtn').onclick = () => { if (G && G.phase === 'plan') startCombat(); };
 $('#speedBtn').onclick = () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; renderHud(); };
-$('#backBtn').onclick = () => { G.view = 0; closeInfo(); renderAll(); };
+$('#backBtn').onclick = () => { G.view = 0; closeInfo(); renderAll(); setShopOpen(G.phase === 'plan'); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeInfo(); return; }
   if (!canEdit() || e.repeat) return;
@@ -206,9 +260,9 @@ $('#codexList').addEventListener('click', e => {
   const u = e.target.closest('[data-id]'); if (u) { showUnitInfo(UNIT_BY_ID[u.dataset.id], 1); return; }
   const t = e.target.closest('[data-t]'); if (t) showTraitInfo(t.dataset.t);
 });
-$('#startBtn').onclick = () => { $('#start').classList.add('hidden'); $('#codex').classList.add('hidden'); closeInfo(); document.body.classList.add('ingame'); newGame(); };
+$('#startBtn').onclick = () => { $('#start').classList.add('hidden'); $('#codex').classList.add('hidden'); closeInfo(); document.body.classList.add('ingame'); lastPhase = null; goFullscreen(); newGame(); };
 $('#codexBtn').onclick = () => $('#codex').classList.remove('hidden');
 $('#codexClose').onclick = () => { $('#codex').classList.add('hidden'); closeInfo(); };
-$('#againBtn').onclick = () => { $('#over').classList.add('hidden'); newGame(); };
+$('#againBtn').onclick = () => { $('#over').classList.add('hidden'); lastPhase = null; newGame(); };
 $('#helpBtn').onclick = () => $('#help').classList.remove('hidden');
 $('#helpClose').onclick = () => $('#help').classList.add('hidden');

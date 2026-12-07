@@ -186,6 +186,9 @@ function newGame() {
     idx: i, name: i === 0 ? '나' : BOT_NAMES[i - 1], human: i === 0, color: PCOLORS[i], hp: 100, gold: 0, level: 1, xp: 0,
     bench: Array(BENCH_SIZE).fill(null), board: {}, shop: [], streak: 0, alive: true, place: 0, fav: pickFav(), lastOpp: -1, last: null,
   });
+  const avatars = shuffle(UNITS.map(u => u.id));
+  G.players.forEach((p, i) => { p.avatar = i === 0 && localStorage.getItem('ac_avatar') ? localStorage.getItem('ac_avatar') : avatars[i]; });
+  G.hist = {};
   for (const p of G.players) { const id = drawFromPool(1); if (id) p.bench[0] = mkUnit(id); }
   closeInfo();
   startPlanning(true);
@@ -290,6 +293,7 @@ function endCombat() {
     f.a.lastOpp = f.b.idx; if (!f.ghost) f.b.lastOpp = f.a.idx;
   }
   const my = me().last;
+  if (my && me().alive) G.hist[roundLabel()] = (isPvE() ? 'p' : '') + (my.w ? 'W' : 'L');
   if (my) toast(my.w ? '<b style="color:#7be08a">승리!</b>' : `<b style="color:#ff7a6b">패배</b> · 체력 -${my.d}`);
 
   let aliveN = G.players.filter(p => p.alive).length;
@@ -315,7 +319,7 @@ function gameOver() {
   $('#over').dataset.place = place === 1 ? 'win' : place <= 4 ? 'top' : 'low';
   $('#overSub').textContent = place === 1 ? '8명 중 마지막까지 살아남았어요.' : place <= 4 ? '상위권 달성! 조금만 더 하면 우승이에요.' : '다음 판에는 시너지를 노려보세요.';
   const rows = [...G.players].sort((a, b) => a.place - b.place).map(q =>
-    `<div class="orow${q.human ? ' me' : ''}"><b>${q.place}</b><i style="background:${q.color}">${esc(q.name[0])}</i>${esc(q.name)}</div>`).join('');
+    `<div class="orow${q.human ? ' me' : ''}"><b>${q.place}</b><i style="--pc:${q.color}">${window.PORTRAITS && PORTRAITS[q.avatar] ? `<img src="${PORTRAITS[q.avatar]}" alt="">` : esc(q.name[0])}</i>${esc(q.name)}</div>`).join('');
   $('#overRank').innerHTML = rows;
   $('#over').classList.remove('hidden');
 }

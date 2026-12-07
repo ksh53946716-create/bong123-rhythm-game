@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>우정 대전 (가제) · 테스트 버전</title>
-<meta name="theme-color" content="#86cdf3">
+<meta name="theme-color" content="#141a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="x5-fullscreen" content="true">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <link href="../fonts/fonts.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet">
 </head>
@@ -17,38 +23,43 @@
 
 <div id="hud">
   <header id="top">
-    <button id="helpBtn" class="ib" aria-label="도움말">?</button>
-    <div id="roundBox" class="panel">
-      <div class="rhead"><b id="rnd">1-1</b><span id="phase">준비 시간</span><span id="timerTxt">20</span></div>
-      <div id="stageDots"></div>
+    <div class="tl"><button id="helpBtn" class="ib" aria-label="도움말">?</button><button id="fsBtn" class="ib" aria-label="전체화면" title="전체화면"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="boardCnt">배치 <b>0/1</b></div></div>
+    <div id="roundBox">
+      <div class="rrow">
+        <b id="rnd">1-1</b>
+        <div id="stageDots"></div>
+        <span class="clock"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><b id="timerTxt">20</b></span>
+      </div>
       <div class="tbar"><i id="timerFill"></i></div>
+      <span id="phase">준비 시간</span>
     </div>
-    <span class="topspace"></span>
+    <div class="tr2"><button id="readyBtn" class="btn hot">전투 시작</button><button id="speedBtn" class="btn hidden">×1</button></div>
   </header>
   <aside id="traits"></aside>
   <div id="stage"></div>
   <aside id="players"></aside>
-  <div id="mid">
-    <div id="lvBox" class="panel">
-      <span class="lvl">레벨 <b id="lv">1</b></span>
-      <span class="xp"><i id="xpFill"></i></span>
-      <span id="xpTxt">0/2</span>
-    </div>
-    <div id="goldBox" class="panel"><i class="coin big"></i><b id="gold">0</b></div>
-    <div id="boardCnt" class="panel">배치 <b>0/1</b></div>
-    <span id="streak" class="hidden"></span>
-    <button id="readyBtn" class="btn red">전투 시작</button>
-    <button id="speedBtn" class="btn hidden">속도 ×1</button>
-  </div>
   <footer id="shopbar">
-    <div class="sbtns">
-      <button id="xpBtn" class="btn blue"><span>경험치 구매</span><small><i class="coin"></i>4 <kbd>F</kbd></small></button>
-      <button id="rollBtn" class="btn yellow"><span>새로고침</span><small><i class="coin"></i>2 <kbd>D</kbd></small></button>
+    <div class="shophead">
+      <span class="lvl"><b id="lv">1</b>레벨</span>
+      <span id="xpTxt">0/2</span>
       <div id="odds" title="레벨별 코스트 등장 확률"></div>
+      <span class="sp"></span>
+      <span id="streak" class="hidden"></span>
+      <span id="goldBox"><i class="coin"></i><b id="gold">0</b></span>
     </div>
-    <div id="shop"></div>
+    <div class="shopbody">
+      <div class="sbtns">
+        <button id="xpBtn" class="sbtn"><span>경험치 구매</span><small><i class="coin"></i>4</small><svg class="ico big" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6M6 19l6-6 6 6"/></svg><span class="xpbar"><i id="xpFill"></i></span></button>
+        <button id="rollBtn" class="sbtn"><span>새로고침</span><small><i class="coin"></i>2</small><svg class="ico big" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button>
+      </div>
+      <div id="shop"></div>
+    </div>
     <div id="sellZone" class="hidden"></div>
   </footer>
+  <!-- 모바일 가로: 엄지 버튼 -->
+  <button id="mXp" class="thumb left" aria-label="경험치 구매"><span class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle id="mXpRing" cx="18" cy="18" r="16"/></svg></span><b>XP</b><small><i class="coin"></i>4</small><em id="mLv">1</em></button>
+  <button id="mShop" class="thumb right" aria-label="상점 열기"><b id="mGold">0</b><small>상점</small></button>
+  <button id="mRoll" class="thumb right2" aria-label="새로고침"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg><small><i class="coin"></i>2</small></button>
 </div>
 
 <div id="scout" class="hidden"><span id="scoutName"></span><button id="backBtn">내 보드로</button></div>
@@ -59,9 +70,9 @@
 <div id="start" class="ov clear">
   <div class="startbox">
     <h1 class="logo">우정 대전</h1>
-    <p class="tagline">친구 8명, 살아남는 건 한 명! <span class="pill">가제 · 테스트 버전</span></p>
+    <p class="tagline">친구 8명, 살아남는 건 한 명 <span class="pill">가제 · 테스트 버전</span></p>
     <div class="row">
-      <button id="startBtn" class="btn red big">게임 시작</button>
+      <button id="startBtn" class="btn hot big">게임 시작</button>
       <button id="codexBtn" class="btn big">기물 도감</button>
     </div>
     <p class="note">기물 이름은 모두 가명이에요 · <a href="../">Bong's Game으로 돌아가기</a></p>
@@ -80,13 +91,13 @@
     <div class="mhead"><h2>게임 방법</h2><button id="helpClose" class="ib" aria-label="닫기">×</button></div>
     <ol class="rules">
       <li><b>8명</b>이 체력 100으로 시작해요. 테스트 버전은 <b>나 + AI 7명</b>이에요.</li>
-      <li>아래 상점에서 친구 기물을 사요. 대기석에 있는 기물을 <b>내 쪽(파란 칸)</b>으로 끌어다 놓으면 전투는 자동으로 진행돼요.</li>
+      <li>상점에서 친구 기물을 사서, 대기석에서 <b>내 쪽 칸(파란 칸)</b>으로 끌어다 놓으면 전투는 자동으로 진행돼요.</li>
       <li>같은 기물을 <b>3개</b> 모으면 <b>★★</b>, ★★ 3개면 <b>★★★</b>가 돼요.</li>
-      <li>같은 시너지 기물을 모으면 보너스가 붙어요. 왼쪽 목록에서 확인할 수 있어요.</li>
+      <li>같은 시너지 기물을 모으면 보너스가 붙어요. 왼쪽 목록에서 확인해요.</li>
       <li>레벨이 오를수록 더 많이 배치할 수 있고, 비싼 4·5코스트 기물이 나와요.</li>
       <li>골드 10마다 이자 1골드(최대 5). 연승·연패하면 보너스 골드도 받아요.</li>
-      <li>오른쪽 목록에서 다른 플레이어를 누르면 그 보드를 볼 수 있어요.</li>
-      <li>단축키 <kbd>D</kbd> 새로고침 · <kbd>F</kbd> 경험치 · <kbd>E</kbd> 마우스 아래 기물 판매. 상점으로 끌어다 놓아도 팔 수 있어요.</li>
+      <li>오른쪽 목록에서 다른 플레이어를 누르면 그 보드를 구경할 수 있어요.</li>
+      <li>단축키 <kbd>D</kbd> 새로고침 · <kbd>F</kbd> 경험치 · <kbd>E</kbd> 마우스 아래 기물 판매 · 상점으로 끌어다 놓아도 판매</li>
     </ol>
   </div>
 </div>
@@ -96,7 +107,7 @@
     <h1 id="overTitle">1위</h1>
     <p id="overSub"></p>
     <div id="overRank"></div>
-    <div class="row"><button id="againBtn" class="btn red big">다시 하기</button><a class="btn big" href="../">메인으로</a></div>
+    <div class="row"><button id="againBtn" class="btn hot big">다시 하기</button><a class="btn big" href="../">메인으로</a></div>
   </div>
 </div>
 
