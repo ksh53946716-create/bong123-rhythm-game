@@ -263,6 +263,7 @@ $('#codexList').addEventListener('click', e => {
 $('#startBtn').onclick = () => { $('#start').classList.add('hidden'); $('#codex').classList.add('hidden'); closeInfo(); document.body.classList.add('ingame'); lastPhase = null; goFullscreen(); newGame(); };
 $('#codexBtn').onclick = () => $('#codex').classList.remove('hidden');
 $('#codexClose').onclick = () => { $('#codex').classList.add('hidden'); closeInfo(); };
+$('#titleBtn').onclick = () => { $('#over').classList.add('hidden'); document.body.classList.remove('ingame', 'shopOpen'); G = null; closeInfo(); $('#start').classList.remove('hidden'); };
 $('#againBtn').onclick = () => { $('#over').classList.add('hidden'); lastPhase = null; newGame(); };
 $('#helpBtn').onclick = () => $('#help').classList.remove('hidden');
 $('#helpClose').onclick = () => $('#help').classList.add('hidden');

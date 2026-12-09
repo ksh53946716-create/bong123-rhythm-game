@@ -187,7 +187,7 @@ function newGame() {
     bench: Array(BENCH_SIZE).fill(null), board: {}, shop: [], streak: 0, alive: true, place: 0, fav: pickFav(), lastOpp: -1, last: null,
   });
   const avatars = shuffle(UNITS.map(u => u.id));
-  G.players.forEach((p, i) => { p.avatar = i === 0 && localStorage.getItem('ac_avatar') ? localStorage.getItem('ac_avatar') : avatars[i]; });
+  G.players.forEach((p, i) => { p.avatar = i === 0 && localStorage.getItem('bongto_avatar') ? localStorage.getItem('bongto_avatar') : avatars[i]; });
   G.hist = {};
   for (const p of G.players) { const id = drawFromPool(1); if (id) p.bench[0] = mkUnit(id); }
   closeInfo();

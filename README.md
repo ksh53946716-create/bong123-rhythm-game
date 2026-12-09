@@ -3,7 +3,6 @@
 박자에 맞춰 펀치! 턴제 격투 리듬게임 (웹 · 설치형 앱(PWA) · Android · 데스크톱)
 
 - 플레이: https://ksh53946716-create.github.io/bong123-rhythm-game/
-- 신작 테스트 · 봉토체스(8인 오토배틀러): https://ksh53946716-create.github.io/bong123-rhythm-game/autochess/ — `autochess/` 폴더 (기물 이름은 가명, `autochess/data.js`에서 수정)
 - 로그인·랭킹: Firebase Authentication(구글 / 아이디+비밀번호) + Cloud Firestore
 - `firestore.rules`: Firestore 보안 규칙 (Firebase 콘솔 → Firestore → 규칙에 게시)
 - 음악: 퍼블릭 도메인 클래식 · 민요 편곡 + 오리지널 EDM + Kevin MacLeod 곡 (CC BY 4.0)
@@ -18,3 +17,12 @@
   - "Fluffing a Duck" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 – https://creativecommons.org/licenses/by/4.0/
   - "Local Forecast - Elevator" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 – https://creativecommons.org/licenses/by/4.0/
   - "Pixel Peeker Polka - faster" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 – https://creativecommons.org/licenses/by/4.0/
+
+---
+
+## 별도 게임: 봉토체스
+
+Bong's Game과는 다른 게임이에요. 같은 저장소에만 들어 있고, 글꼴·아이콘·설치 정보·저장 데이터는 따로 써요.
+
+- 플레이: https://ksh53946716-create.github.io/bong123-rhythm-game/bongtochess/
+- 소스: `bongtochess/` 폴더 (자세한 설명은 `bongtochess/README.md`)
