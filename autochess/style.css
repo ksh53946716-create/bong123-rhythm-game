@@ -1,4 +1,4 @@
-/* 우정 대전 HUD — 반투명 남색 패널 · 코랄/민트 포인트 */
+/* 봉토체스 HUD — 반투명 남색 유리 패널 · 코랄/민트 포인트 */
 :root {
   --txt: #eef1ff; --muted: #9aa3c7; --line: rgba(150, 175, 255, .26); --line2: rgba(150, 175, 255, .45);
   --pan: linear-gradient(180deg, rgba(30, 37, 64, .93), rgba(15, 19, 36, .93));
@@ -304,3 +304,38 @@ body.rot.mob #hud { padding-top: 4px; padding-left: max(8px, env(safe-area-inset
 body.rot.mob .thumb.left { left: max(10px, env(safe-area-inset-top)) }
 body.rot.mob .thumb.right { right: max(10px, env(safe-area-inset-bottom)) }
 body.rot.mob .thumb.right2 { right: calc(max(10px, env(safe-area-inset-bottom)) + 86px) }
+
+/* ───── 고급 마감: 유리 질감 · 금속 테두리 · 광택 ───── */
+.panel, #roundBox, #shopbar, #boardCnt, .ib { -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3) }
+#roundBox, #shopbar, .panel { box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .03) }
+#shopbar::before, #roundBox::before { content: ''; position: absolute; left: 22px; right: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--hot2) 25%, var(--mint) 75%, transparent); opacity: .85; pointer-events: none }
+#shopbar::before { top: -1px } #roundBox::before { bottom: -1px }
+.thex { background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, .22), transparent 55%), #2b3150 }
+.tr.bronze .thex { background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, .55), transparent 50%), linear-gradient(160deg, #f0b47e, #9b5a2a 70%, #6e3d18) }
+.tr.silver .thex { background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, .7), transparent 50%), linear-gradient(160deg, #ffffff, #9aa9b8 70%, #66727f) }
+.tr.gold .thex { background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, .7), transparent 50%), linear-gradient(160deg, #fff0a8, #e0a628 65%, #a66f08) }
+.tr:not(.off) .tname { text-shadow: 0 1px 6px rgba(0, 0, 0, .6) }
+.pav { box-shadow: 0 0 0 2px rgba(0, 0, 0, .55), 0 0 12px color-mix(in srgb, var(--pc, #8e96bb) 45%, transparent) }
+/* 상점 카드: 등급 색 금속 테두리 + 스포트라이트 + 지나가는 광택 */
+.card { border: 2px solid transparent;
+  background: radial-gradient(90% 70% at 65% 18%, color-mix(in srgb, var(--cc) 70%, #fff 8%) 0%, color-mix(in srgb, var(--cc) 30%, #141a33) 45%, #0f1328 85%) padding-box,
+              linear-gradient(160deg, color-mix(in srgb, var(--cc) 35%, #fff), var(--cc) 40%, color-mix(in srgb, var(--cc) 55%, #000)) border-box;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .25) }
+.card::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 7px); pointer-events: none }
+.card::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .22) 46%, transparent 57%); transform: translateX(-130%); transition: transform .55s ease }
+.card:hover:not(:disabled)::after { transform: translateX(130%) }
+.card.c5:not(:disabled)::after, .card.c4:not(:disabled)::after { animation: sweep 3.2s ease-in-out infinite }
+@keyframes sweep { 0%, 55% { transform: translateX(-130%) } 100% { transform: translateX(130%) } }
+.card.c5:not(:disabled) { box-shadow: 0 8px 18px rgba(0, 0, 0, .45), 0 0 18px rgba(245, 179, 58, .35), inset 0 1px 0 rgba(255, 255, 255, .3) }
+.cfoot { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px) }
+.cimg img { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .55)) }
+.card.empty { background: rgba(0, 0, 0, .22) padding-box, linear-gradient(transparent, transparent) border-box; border: 1px dashed var(--line) }
+.sbtn { background: linear-gradient(180deg, #2c3768, #161c3a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1) }
+#goldBox { box-shadow: inset 0 0 10px rgba(255, 207, 90, .12) }
+/* 시작 화면 로고 */
+.startbox { display: flex; flex-direction: column; align-items: center }
+.emblem { width: clamp(70px, 9vw, 104px); height: auto; margin-bottom: 6px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5)) drop-shadow(0 0 22px rgba(255, 160, 90, .35)); animation: bob 3.2s ease-in-out infinite }
+@keyframes bob { 50% { transform: translateY(-6px) } }
+.logo { letter-spacing: .04em; background: linear-gradient(180deg, #fffdf6 0%, #ffe7b8 45%, #ffb15e 70%, #ff7a59 100%); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 3px 0 #7a2f22) drop-shadow(0 6px 0 #2a1420) drop-shadow(0 16px 26px rgba(0, 0, 0, .55)) }
+body.mob .emblem { width: 58px; margin-bottom: 2px }

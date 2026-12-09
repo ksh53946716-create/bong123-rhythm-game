@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>우정 대전 (가제) · 테스트 버전</title>
+<title>봉토체스 · 테스트 버전</title>
 <meta name="theme-color" content="#141a2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <link href="../fonts/fonts.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -69,8 +70,9 @@
 
 <div id="start" class="ov clear">
   <div class="startbox">
-    <h1 class="logo">우정 대전</h1>
-    <p class="tagline">친구 8명, 살아남는 건 한 명 <span class="pill">가제 · 테스트 버전</span></p>
+    <svg class="emblem" viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc06a"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><linearGradient id="eb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3766"/><stop offset="1" stop-color="#121733"/></linearGradient></defs><path d="M60 6l50 28v64l-50 28-50-28V34z" fill="url(#eb)" stroke="url(#eg)" stroke-width="5" stroke-linejoin="round"/><path d="M60 16l41 23v54l-41 23-41-23V39z" fill="none" stroke="#4fe0b6" stroke-opacity=".45" stroke-width="1.5"/><path d="M46 30l5 8 9-10 9 10 5-8 2 14H44z" fill="url(#eg)"/><circle cx="60" cy="56" r="11" fill="url(#eg)"/><path d="M48 70h24l-3 6H51zM50 79h20c-1 9 1 15 6 22H44c5-7 7-13 6-22zM39 104h42v9H39z" fill="url(#eg)"/></svg>
+    <h1 class="logo">봉토체스</h1>
+    <p class="tagline">친구 8명, 살아남는 건 한 명 <span class="pill">테스트 버전</span></p>
     <div class="row">
       <button id="startBtn" class="btn hot big">게임 시작</button>
       <button id="codexBtn" class="btn big">기물 도감</button>
