@@ -320,7 +320,8 @@ function buildSchoolyard() {
     motesG.attributes.position.needsUpdate = true;
   });
 }
-setArena(localStorage.getItem('bongto_arena') || 'schoolyard');
+let savedArena = null; try { savedArena = localStorage.getItem('bongto_arena'); } catch (e) {}
+setArena(savedArena || 'schoolyard');
 
 // 놓을 자리 표시
 const hlHex = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.05, 6), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.75 }));
