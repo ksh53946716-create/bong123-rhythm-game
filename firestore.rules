@@ -95,11 +95,12 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
     }
-    // 실시간 1:1 대결 방 (방 코드로 참가 · 방장/참가자만 자기 점수 칸을 씀)
+    // 실시간 1:1 대결 · 협동 보스전 방 (방 코드로 참가 · 방장/참가자만 자기 점수 칸을 씀 · md 'co' = 협동)
     match /rooms/{rid} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.host == request.auth.uid
-        && request.resource.data.keys().hasOnly(['host', 'guest', 'inv', 'key', 'state', 'at', 'go', 'hs', 'gs', 'hd', 'gd'])
+        && request.resource.data.keys().hasOnly(['host', 'guest', 'inv', 'key', 'state', 'at', 'go', 'hs', 'gs', 'hd', 'gd', 'md'])
+        && (!('md' in request.resource.data) || request.resource.data.md == 'co')
         && request.resource.data.state == 'wait' && request.resource.data.guest == null && request.resource.data.go == null
         && request.resource.data.hs == 0 && request.resource.data.gs == 0 && request.resource.data.hd == false && request.resource.data.gd == false
         && request.resource.data.key is string && request.resource.data.key.size() <= 40 && request.resource.data.at == request.time
@@ -110,11 +111,11 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inv', 'state', 'go', 'hs', 'hd'])
             && request.resource.data.state in ['wait', 'ready', 'play', 'done']
             && (request.resource.data.go == resource.data.go || request.resource.data.go == request.time)
-            && request.resource.data.hs is number && request.resource.data.hs >= 0 && request.resource.data.hs <= 1500000)
+            && request.resource.data.hs is number && request.resource.data.hs >= 0 && request.resource.data.hs <= 3500000000)
         || (resource.data.guest == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gs', 'gd', 'state'])
             && request.resource.data.state in ['ready', 'play', 'done']
-            && request.resource.data.gs is number && request.resource.data.gs >= 0 && request.resource.data.gs <= 1500000)
+            && request.resource.data.gs is number && request.resource.data.gs >= 0 && request.resource.data.gs <= 3500000000)
         || (resource.data.guest == null && resource.data.state == 'wait' && resource.data.host != request.auth.uid
             && request.resource.data.guest == request.auth.uid && request.resource.data.state == 'ready'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest', 'state'])));
